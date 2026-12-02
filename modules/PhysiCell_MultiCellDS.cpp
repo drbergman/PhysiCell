@@ -1521,7 +1521,17 @@ int recreate_sim_state(std::string filename, Microenvironment& M,
         cell_ID = (int)dTemp;
         if (debug_print)
         { std::cout << "ID= " << cell_ID << std::endl; }
-        
+
+        fread(&dTemp, sizeof(double), 1, fp);
+        int generation = (int)dTemp;
+        if (debug_print)
+        { std::cout << "generation= " << generation << std::endl; }
+
+        fread(&dTemp, sizeof(double), 1, fp);
+        int parentID = (int)dTemp;
+        if (debug_print)
+        { std::cout << "parentID= " << parentID << std::endl; }
+
         fread(position, sizeof(double), 3, fp);
         if (debug_print)
         { std::cout << "pos= " << position[0]<<", "<< position[1] << ", " << position[2] << std::endl; }
@@ -1542,6 +1552,8 @@ int recreate_sim_state(std::string filename, Microenvironment& M,
             pCell = create_cell( *pCD );
 
             pCell->ID = cell_ID;
+            pCell->generation = generation;
+            pCell->parentID = parentID;
             pCell->type = cell_type;
             pCell->phenotype.volume.total = cell_vol;
 
@@ -1670,14 +1682,7 @@ int recreate_sim_state(std::string filename, Microenvironment& M,
         { std::cout << "phenotype.cycle.data.exit_rate(phase_index)= " << dTemp  << std::endl; }
         if (create_cells)
         { pCell->phenotype.cycle.data.exit_rate(phase_index) = dTemp; }
-        
-        // elapsed_time_in_phase (duplicate: rf. https://github.com/MathCancer/PhysiCell/pull/380)
-        fread(&dTemp, sizeof(double), 1, fp);
-        if (debug_print)
-        { std::cout << "phenotype.cycle.data.elapsed_time_in_phase= " << dTemp  << std::endl; }
-        if (create_cells)
-        { pCell->phenotype.cycle.data.elapsed_time_in_phase = dTemp; }
-        
+
 
         fread(&dTemp, sizeof(double), 1, fp);
         if (debug_print)
