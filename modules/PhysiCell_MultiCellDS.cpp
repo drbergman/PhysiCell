@@ -1523,7 +1523,17 @@ int recreate_sim_state(std::string filename, Microenvironment& M,
         cell_ID = (int)dTemp;
         if (debug_print)
         { std::cout << "ID= " << cell_ID << std::endl; }
-        
+
+        fread(&dTemp, sizeof(double), 1, fp);
+        int generation = (int)dTemp;
+        if (debug_print)
+        { std::cout << "generation= " << generation << std::endl; }
+
+        fread(&dTemp, sizeof(double), 1, fp);
+        int parentID = (int)dTemp;
+        if (debug_print)
+        { std::cout << "parentID= " << parentID << std::endl; }
+
         fread(position, sizeof(double), 3, fp);
         if (debug_print)
         { std::cout << "pos= " << position[0]<<", "<< position[1] << ", " << position[2] << std::endl; }
@@ -1544,6 +1554,8 @@ int recreate_sim_state(std::string filename, Microenvironment& M,
             pCell = create_cell( *pCD );
 
             pCell->ID = cell_ID;
+            pCell->generation = generation;
+            pCell->parentID = parentID;
             pCell->type = cell_type;
             pCell->phenotype.volume.total = cell_vol;
 
@@ -1670,14 +1682,7 @@ int recreate_sim_state(std::string filename, Microenvironment& M,
         { std::cout << "phenotype.cycle.data.exit_rate(phase_index)= " << dTemp  << std::endl; }
         if (create_cells)
         { pCell->phenotype.cycle.data.exit_rate(phase_index) = dTemp; }
-        
-        // elapsed_time_in_phase (duplicate: rf. https://github.com/MathCancer/PhysiCell/pull/380)
-        fread(&dTemp, sizeof(double), 1, fp);
-        if (debug_print)
-        { std::cout << "phenotype.cycle.data.elapsed_time_in_phase= " << dTemp  << std::endl; }
-        if (create_cells)
-        { pCell->phenotype.cycle.data.elapsed_time_in_phase = dTemp; }
-        
+
 
         fread(&dTemp, sizeof(double), 1, fp);
         if (debug_print)
@@ -1786,23 +1791,23 @@ int recreate_sim_state(std::string filename, Microenvironment& M,
             { pCell->phenotype.mechanics.cell_adhesion_affinities[idx] = dTemp; }
         }
 
-        // continuation of mechanics params
+        // continuation of mechanics params, in the order the writer saves them
         fread(params, sizeof(double), 5, fp);
         if (debug_print)
         {
-            std::cout << "pCell->phenotype.mechanics.attachment_elastic_constant = " << params[0] << std::endl;
-            std::cout << "pCell->phenotype.mechanics.attachment_rate = " << params[1] << std::endl;
-            std::cout << "pCell->phenotype.mechanics.detachment_rate = " << params[2] << std::endl;
-            std::cout << "pCell->phenotype.relative_maximum_adhesion_distance = " << params[3] << std::endl;
-            std::cout << "pCell->phenotype.mechanics.maximum_number_of_attachments = " << (int)params[4] << std::endl;
+            std::cout << "pCell->phenotype.mechanics.relative_maximum_adhesion_distance = " << params[0] << std::endl;
+            std::cout << "pCell->phenotype.mechanics.maximum_number_of_attachments = " << (int)params[1] << std::endl;
+            std::cout << "pCell->phenotype.mechanics.attachment_elastic_constant = " << params[2] << std::endl;
+            std::cout << "pCell->phenotype.mechanics.attachment_rate = " << params[3] << std::endl;
+            std::cout << "pCell->phenotype.mechanics.detachment_rate = " << params[4] << std::endl;
         }
         if (create_cells)
         {
-            pCell->phenotype.mechanics.attachment_elastic_constant = params[0];
-            pCell->phenotype.mechanics.attachment_rate = params[1];
-            pCell->phenotype.mechanics.detachment_rate = params[2];
-            pCell->phenotype.mechanics.relative_maximum_adhesion_distance = params[3];
-            pCell->phenotype.mechanics.maximum_number_of_attachments = (int)params[4];
+            pCell->phenotype.mechanics.relative_maximum_adhesion_distance = params[0];
+            pCell->phenotype.mechanics.maximum_number_of_attachments = (int)params[1];
+            pCell->phenotype.mechanics.attachment_elastic_constant = params[2];
+            pCell->phenotype.mechanics.attachment_rate = params[3];
+            pCell->phenotype.mechanics.detachment_rate = params[4];
         }
 
         
